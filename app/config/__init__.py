@@ -1,0 +1,1 @@
+# Archivo vacío para convertir app/config en un paquete Python

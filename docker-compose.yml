@@ -1,0 +1,38 @@
+services:
+  db_autenticacion:
+    image: postgres:15-alpine
+    container_name: postgres_autenticacion
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: autenticacion_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_autenticacion_data:/var/lib/postgresql/data
+    networks:
+      - autenticacion_network
+
+  app_autenticacion:
+    build: .
+    container_name: app_autenticacion
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://admin:admin123@db_autenticacion:5432/autenticacion_db
+      SECRET_KEY: clave-secreta-super-segura-para-aprobar-el-examen
+      ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: 30
+    depends_on:
+      - db_autenticacion
+    volumes:
+      - ./app:/code/app
+    networks:
+      - autenticacion_network
+
+volumes:
+  postgres_autenticacion_data:
+
+networks:
+  autenticacion_network:
+    driver: bridge
